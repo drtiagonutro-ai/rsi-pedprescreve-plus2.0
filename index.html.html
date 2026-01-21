@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Ped Prescreve App — MVP</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- React 18 UMD (no build) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+
+  <style>
+    :root{
+      --pp-papiro:#EEDFC1;
+      --pp-green:#1F443C;
+      --pp-gold:#B08A2E;
+
+      --pp-text:var(--pp-green);
+      --pp-muted:#5A6D66;
+      --pp-card:#F5EAD4;
+      --pp-border:rgba(31,68,60,.12);
+
+      --pp-radius-lg:18px;
+      --shadow:0 14px 40px rgba(31,68,60,.12);
+      --shadow-soft:0 10px 22px rgba(31,68,60,.10);
+
+      --btn-green:#1F443C;
+      --btn-green-text:#F7F2E6;
+      --danger:#8F2A2A;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--pp-papiro);
+      color:var(--pp-text);
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    }
+    a{color:inherit}
+    .wrap{max-width:980px;margin:0 auto;padding:18px 14px 110px}
+    .topbar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg, rgba(238,223,193,.98), rgba(238,223,193,.86));backdrop-filter: blur(8px);padding:12px 0 10px}
+    .topHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand img{width:44px;height:44px;border-radius:14px;object-fit:cover;box-shadow:0 8px 18px rgba(31,68,60,.18)}
+    .brandTitle{margin:0;font-family:"Cinzel",serif;letter-spacing:.05em;font-weight:600;color:var(--pp-green);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .brandSub{margin:2px 0 0;font-size:13px;color:var(--pp-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pill{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--pp-border);background:rgba(245,234,212,.6);color:var(--pp-muted)}
+    .searchRow{margin-top:12px}
+    .search{width:100%;border-radius:16px;border:1px solid var(--pp-border);background:rgba(245,234,212,.7);padding:12px 14px;font-size:14px;outline:none}
+    .suggest{margin-top:8px;border-radius:14px;border:1px solid var(--pp-border);background:rgba(245,234,212,.85);overflow:hidden}
+    .suggest button{width:100%;text-align:left;background:transparent;border:none;padding:12px 14px;font-size:14px;color:var(--pp-text);cursor:pointer}
+    .suggest button:hover{background:rgba(176,138,46,.10)}
+    .modeRow{display:flex;gap:10px;margin-top:12px}
+    .modePill{flex:1;border-radius:16px;border:1px solid var(--pp-border);background:rgba(245,234,212,.55);padding:10px 12px;font-weight:600;color:var(--pp-muted);text-align:center}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:14px}
+    .card{grid-column:span 12;background:var(--pp-card);border:1px solid var(--pp-border);border-radius:var(--pp-radius-lg);box-shadow:var(--shadow-soft)}
+    .cardHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 10px}
+    .cardHead h2{margin:0;font-size:15px}
+    .cardBody{padding:0 14px 14px}
+    .mini{font-size:12px;color:var(--pp-muted);margin-top:8px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:620px){ .row2{grid-template-columns:1fr} }
+    label{display:block;font-size:12px;color:var(--pp-muted);margin:10px 0 6px}
+    .field{width:100%;border-radius:14px;border:1px solid var(--pp-border);background:rgba(255,255,255,.55);padding:12px 12px;font-size:14px;outline:none}
+    .field:focus{border-color:rgba(176,138,46,.45);box-shadow:0 0 0 4px rgba(176,138,46,.18)}
+    .inlineAge{display:flex;gap:10px;align-items:center}
+    .ageType{width:120px;max-width:38vw}
+    .btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{border:none;border-radius:14px;padding:11px 12px;font-weight:700;cursor:pointer}
+    .btnGhost{background:rgba(255,255,255,.35);border:1px solid var(--pp-border);color:var(--pp-text)}
+    .btnDanger{background:rgba(143,42,42,.12);border:1px solid rgba(143,42,42,.25);color:var(--danger)}
+    .btnGreen{
+      background:var(--btn-green);
+      color:var(--btn-green-text);
+      border:1px solid rgba(176,138,46,.45);
+      box-shadow:0 0 0 3px rgba(176,138,46,.22), 0 14px 24px rgba(31,68,60,.16);
+    }
+    .btnGreen:active{transform:translateY(1px)}
+    .btnSmall{padding:10px 12px;font-size:13px;font-weight:700;border-radius:14px}
+    .backBtn{display:inline-flex;align-items:center;gap:10px;cursor:pointer;color:var(--pp-muted);font-weight:700}
+    .backBtn:hover{color:var(--pp-text)}
+
+    .checkList{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .checkItem{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--pp-border);border-radius:16px;background:rgba(255,255,255,.35)}
+    .checkItem input{margin-top:3px}
+    .checkText .t{font-weight:800}
+    .checkText .d{margin-top:4px;color:var(--pp-muted);font-size:12px;line-height:1.35}
+
+    .subBox{margin-top:10px;border:1px dashed rgba(31,68,60,.22);border-radius:16px;padding:12px;background:rgba(245,234,212,.55)}
+    .subBox h3{margin:0 0 10px;font-size:13px}
+    .choiceCol{display:flex;flex-direction:column;gap:10px}
+    .choiceOption{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:16px;border:1px solid var(--pp-border);background:rgba(255,255,255,.38);cursor:pointer}
+    .choiceOption.disabled{opacity:.5;cursor:not-allowed}
+    .choiceOption .t{font-weight:800}
+    .choiceOption .d{margin-top:4px;color:var(--pp-muted);font-size:12px;line-height:1.35}
+
+    .previewBox{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:rgba(255,255,255,.48);border:1px solid var(--pp-border);border-radius:16px;padding:12px;min-height:120px}
+    .previewList{display:flex;flex-direction:column;gap:10px}
+    .previewItem{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--pp-border);border-radius:16px;background:rgba(255,255,255,.32)}
+    .trash{margin-left:auto;cursor:pointer;color:rgba(31,68,60,.65);font-size:18px;line-height:1}
+    .trash:hover{color:rgba(143,42,42,.9)}
+    .previewItemText{white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px}
+
+    /* Bottom fixed bar */
+    .dock{
+      position:fixed;left:0;right:0;bottom:0;
+      background:linear-gradient(180deg, rgba(238,223,193,.35), rgba(238,223,193,.96));
+      backdrop-filter:blur(10px);
+      border-top:1px solid rgba(31,68,60,.12);
+      padding:10px 12px;
+      z-index:30;
+    }
+    .dockInner{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+    .dockRow2{display:flex;gap:10px}
+    .dockRow2 .btn{flex:1}
+
+    /* Simple modal */
+    .modalBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+    .modal{max-width:520px;width:100%;background:var(--pp-card);border:1px solid var(--pp-border);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+    .modal h3{margin:0 0 10px}
+    .modalActions{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    (function(){
+      const React = window.React;
+      const {useState, useMemo, useEffect, useRef} = React;
+      const E = React.createElement;
+
+      // ---------- helpers ----------
+      function num(v){
+        if (v === null || v === undefined) return NaN;
+        const s = String(v).trim().replace(",", ".");
+        if (!s) return NaN;
+        return Number(s);
+      }
+      function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+      function roundTo(n, step){
+        if (!isFinite(n)) return n;
+        const inv = 1/step;
+        return Math.round(n*inv)/inv;
+      }
+      function toBR(n){
+        if (!isFinite(n)) return "";
+        return String(n).replace(".", ",");
+      }
+      function isNonNeg(n){ return isFinite(n) && n >= 0; }
+
+      const DROPS_PER_ML = 20;
+      const LIMITS = {
+        // user-calibrated maxima
+        DIPI_MG_DIA: 4000,
+        DIPI_GOTAS_DOSE: 40,
+
+        PARA_MG_DIA: 2000,
+        PARA_MAX_DOSES_DIA: 5,
+
+        IBU_MG_DIA: 2400,
+        IBU_GOTAS_DOSE: 60,
+
+        CEFA_MG_DIA: 1000, // cefuroxima max
+        CLARI_MG_DIA: 500,
+        CLARI_ML_DOSE: 10,
+
+        CEFTRIA_MG_DIA: 1000,
+        AMOX_MG_DIA: 1500,          // as requested
+        AMOXCLAV_MG_DIA: 1500       // apply same ceiling to amoxicillin component for app consistency
+      };
+
+      // Concentrations (mg per mL)
+      const FORM = {
+        PARA_GOTAS_200: { label: "Paracetamol gotas 200 mg/mL", mgPerMl: 200, type:"liquid" },
+        PARA_TAB_500: { label: "Paracetamol 500 mg (comprimido)", mgPerUnit: 500, type:"tablet" },
+        PARA_TAB_750: { label: "Paracetamol 750 mg (comprimido)", mgPerUnit: 750, type:"tablet" },
+
+        DIPI_GOTAS_500: { label: "Dipirona gotas 500 mg/mL", mgPerMl: 500, type:"liquid" },
+        DIPI_TAB_500: { label: "Dipirona 500 mg (comprimido)", mgPerUnit: 500, type:"tablet" },
+        DIPI_TAB_1000:{ label: "Dipirona 1 g (comprimido)", mgPerUnit: 1000, type:"tablet" },
+
+        IBU_GOTAS_100: { label: "Ibuprofeno 100 mg/mL", mgPerMl: 100, type:"liquid" },
+        IBU_TAB_400: { label: "Ibuprofeno 400 mg (comprimido)", mgPerUnit: 400, type:"tablet" },
+        IBU_TAB_600: { label: "Ibuprofeno 600 mg (comprimido)", mgPerUnit: 600, type:"tablet" },
+
+        AMOX_SUSP_250_5: { label: "Amoxicilina 250 mg/5 mL", mgPerMl: 50, type:"liquid" }, // 50 mg/mL
+        AMOX_CAP_250: { label: "Amoxicilina 250 mg (cápsula)", mgPerUnit: 250, type:"tablet" },
+        AMOX_CAP_500: { label: "Amoxicilina 500 mg (cápsula)", mgPerUnit: 500, type:"tablet" },
+
+        AMOXCLAV_SUSP_400_57_5: { label: "Amoxicilina + Clavulanato 400 mg/5 mL (amox)", mgPerMl: 80, type:"liquid" }, // amox 80 mg/mL
+        AMOXCLAV_TAB_500_125: { label: "Amoxicilina + Clavulanato 500/125 mg (comprimido)", mgPerUnit: 500, type:"tablet" },
+        AMOXCLAV_TAB_875_125: { label: "Amoxicilina + Clavulanato 875/125 mg (comprimido)", mgPerUnit: 875, type:"tablet" },
+
+        CLARI_SUSP_125_5: { label: "Claritromicina 125 mg/5 mL", mgPerMl: 25, type:"liquid" },
+        CLARI_TAB_250: { label: "Claritromicina 250 mg (comprimido)", mgPerUnit: 250, type:"tablet" },
+        CLARI_TAB_500: { label: "Claritromicina 500 mg (comprimido)", mgPerUnit: 500, type:"tablet" },
+
+        CEFA_SUSP_250_5: { label: "Cefuroxima 250 mg/5 mL", mgPerMl: 50, type:"liquid" },
+        CEFA_TAB_250: { label: "Cefuroxima 250 mg (comprimido)", mgPerUnit: 250, type:"tablet" },
+        CEFA_TAB_500: { label: "Cefuroxima 500 mg (comprimido)", mgPerUnit: 500, type:"tablet" },
+
+        // Ceftriaxone is injectable; handled separately.
+      };
+
+      function mlFromMg(mg, mgPerMl, rounding=0.1){
+        const raw = mg / mgPerMl;
+        const rounded = roundTo(raw, rounding);
+        return Math.max(0, rounded);
+      }
+      function dropsFromMl(ml){
+        return Math.round(ml * DROPS_PER_ML);
+      }
+      function tabletsFromMg(mg, mgPerUnit){
+        if (mgPerUnit <= 0) return 0;
+        // round to nearest 0.5 tablet for usability
+        return clamp(roundTo(mg / mgPerUnit, 0.5), 0, 12);
+      }
+
+      function ageToMonths(idadeVal, idadeTipo){
+        const n = num(idadeVal);
+        if (!isNonNeg(n)) return NaN;
+        return idadeTipo === "meses" ? n : (n * 12);
+      }
+      function ageToYears(idadeVal, idadeTipo){
+        const n = num(idadeVal);
+        if (!isNonNeg(n)) return NaN;
+        return idadeTipo === "anos" ? n : (n / 12);
+      }
+
+      // ---------- Prescription engine (shared) ----------
+      function contraindications({W, idadeMeses, selectedKeys}){
+        const alerts = [];
+        if (selectedKeys.includes("dipirona")){
+          if (idadeMeses < 3 || W < 5) alerts.push("A medicação Dipirona é contraindicada para esse peso ou idade.");
+        }
+        if (selectedKeys.includes("ibuprofeno")){
+          if (idadeMeses < 6) alerts.push("A medicação Ibuprofeno é contraindicada para essa idade.");
+        }
+        if (selectedKeys.includes("paracetamol")){
+          if (W < 4) alerts.push("A medicação Paracetamol é contraindicada para esse peso.");
+        }
+        return alerts;
+      }
+
+      // Build a unified preview list: [{id, text}]
+      function buildPreviewText(items){
+        return items.map(it=>it.text).join("\n\n");
+      }
+
+      // ---------- UI components ----------
+      function TopBar({badge, onBack, showBack, q, setQ, onPickOMA, showSuggest, addModePills}){
+        return E("div",{className:"topbar"},
+          E("div",{className:"topHead"},
+            E("div",{className:"brand"},
+              E("img",{src:"logo.png", alt:"Ped Prescreve", onError:(ev)=>{ev.currentTarget.style.display="none";}}),
+              E("div",{style:{minWidth:0}},
+                E("p",{className:"brandTitle"},"Ped Prescreve App"),
+                E("p",{className:"brandSub"},"Olá, Dr.(a)")
+              )
+            ),
+            E("div",{style:{display:"flex",gap:"8px",alignItems:"center"}},
+              showBack ? E("div",{className:"backBtn", onClick:onBack},"← Voltar") : null,
+              E("span",{className:"pill"}, badge || "MVP")
+            )
+          ),
+          addModePills ? E("div",{className:"modeRow"},
+            E("div",{className:"modePill"},"Ambulatorial"),
+            E("div",{className:"modePill"},"Hospitalar")
+          ) : null,
+          E("div",{className:"searchRow"},
+            E("input",{className:"search", placeholder:"o que você deseja prescrever hoje?", value:q, onChange:(ev)=>setQ(ev.target.value)}),
+            showSuggest ? E("div",{className:"suggest"},
+              E("button",{onClick:onPickOMA},"Otite média aguda")
+            ) : null
+          )
+        );
+      }
+
+      function PreviewList({items, onRemove}){
+        if (!items.length) return E("div",{className:"previewBox"},"(sem itens ainda)");
+        return E("div",{className:"previewList"},
+          items.map(it=>E("div",{key:it.id, className:"previewItem"},
+            E("div",{className:"previewItemText"}, it.text),
+            E("div",{className:"trash", title:"Excluir item", onClick:()=>onRemove(it.id)},"🗑️")
+          ))
+        );
+      }
+
+      // ---------- Pages ----------
+      function Home({goOMA}){
+        const [q, setQ] = useState("");
+        const query = q.trim().toLowerCase();
+        const showSuggest = query.length >= 1 && "otite média aguda".includes(query);
+
+        return E("div",{className:"wrap"},
+          E(TopBar,{
+            badge:"Home",
+            showBack:false,
+            q, setQ,
+            onPickOMA: ()=>goOMA(),
+            showSuggest,
+            addModePills:true
+          }),
+          E("div",{className:"grid"},
+            E("div",{className:"card", style:{gridColumn:"span 12"}},
+              E("div",{className:"cardHead"},
+                E("h2",null,"Sugestões"),
+                E("span",{className:"pill"},"Atalhos")
+              ),
+              E("div",{className:"cardBody"},
+                E("div",{className:"grid", style:{marginTop:0}},
+                  ["Bronquiolite","Pneumonia","Crise Convulsiva","PCR","Intubação","Otite média aguda"].map((t,idx)=>{
+                    const clickable = t.toLowerCase() === "otite média aguda";
+                    return E("div",{key:t, className:"card", style:{gridColumn:"span 6", cursor: clickable ? "pointer":"default", boxShadow:"none"},
+                      onClick: clickable ? ()=>goOMA() : null
+                    },
+                      E("div",{className:"cardBody"},
+                        E("div",{style:{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"10px"}},
+                          E("div",{style:{fontWeight:900}}, t),
+                          E("span",{className:"pill"}, clickable ? "Abrir" : "Em breve")
+                        ),
+                        E("div",{className:"mini"},"Sugestão de conteúdo para o app.")
+                      )
+                    );
+                  })
+                )
+              )
+            )
+          )
+        );
+      }
+
+      // ---------- Standard OMA page ----------
+      function OMAStandard({patient, setPatient, goHome, goCustom}){
+        const stdRef = useRef(null);
+
+        const [tipo, setTipo] = useState("padrao"); // padrao | personalizada
+        useEffect(()=>{
+          if (tipo === "personalizada"){
+            goCustom();
+          } else if (tipo === "padrao"){
+            // scroll to standard section
+            setTimeout(()=>{ if (stdRef.current) stdRef.current.scrollIntoView({behavior:"smooth", block:"start"}); }, 80);
+          }
+        }, [tipo]);
+
+        const W = num(patient.peso);
+        const idadeMeses = ageToMonths(patient.idade, patient.idadeTipo);
+        const idadeAnos = ageToYears(patient.idade, patient.idadeTipo);
+        const hasInputs = isFinite(W) && W > 0 && isNonNeg(idadeMeses);
+
+        // criteria
+        const [grave, setGrave] = useState(false);
+        const [otorreia, setOtorreia] = useState(false);
+        const [beta30, setBeta30] = useState(false);
+        const [conj, setConj] = useState(false);
+        const [falha, setFalha] = useState(false);
+        const [voDificil, setVoDificil] = useState(false);
+
+        // internar modal
+        const [internar, setInternar] = useState(null); // null|true|false
+        const [modalOpen, setModalOpen] = useState(false);
+        function onGraveToggle(next){
+          setGrave(next);
+          if (next){
+            setModalOpen(true);
+          } else {
+            setInternar(null);
+          }
+        }
+
+        // allergy section (checkbox to open)
+        const [alergiaOn, setAlergiaOn] = useState(false);
+        const [algAmox, setAlgAmox] = useState(false);
+        const [algClav, setAlgClav] = useState(false);
+        const [algCeph, setAlgCeph] = useState(false); // includes ceftriaxona
+        const [algMacro, setAlgMacro] = useState(false);
+        const [algDip, setAlgDip] = useState(false);
+        const [algPara, setAlgPara] = useState(false);
+        const [algAINE, setAlgAINE] = useState(false);
+
+        // if allergy only clavulanate, allow amoxicillin
+        const allowAmoxPureUnderClavOnly = (!algAmox && algClav);
+
+        // Alternative antibiotic choice shown when amox/clav allergic
+        const [altAtb, setAltAtb] = useState(""); // "cefurox" | "claritro" | "amox" | ""
+        useEffect(()=>{
+          // reset alt when allergies off
+          if (!alergiaOn) setAltAtb("");
+        }, [alergiaOn]);
+
+        // ceftriaxone choices
+        const [cefVia, setCefVia] = useState(""); // "IM" | "EV" | ""
+        const showCefChoice = !!voDificil || internar === true || !!falha; // add for refratariedade too
+        const ceftriaAllowed = !algCeph; // if ceph allergy, block
+        useEffect(()=>{
+          // if no longer showing, reset
+          if (!showCefChoice) setCefVia("");
+        }, [showCefChoice]);
+
+        // analgesics toggles (keep on by default as in earlier)
+        const [usePara, setUsePara] = useState(true);
+        const [useDipi, setUseDipi] = useState(true);
+        const [useIbu, setUseIbu] = useState(true);
+
+        // remove recommendations?
+        const [recOn, setRecOn] = useState(true);
+
+        // generated preview state
+        const [generated, setGenerated] = useState(false);
+        const [previewItems, setPreviewItems] = useState([]);
+
+        function computeAtbDuration(){
+          // As per app logic: >=6 years mild/moderate => 7 days; otherwise 10 days
+          if (!isFinite(idadeAnos)) return 10;
+          if (idadeAnos >= 6 && !grave && !otorreia) return 7;
+          return 10;
+        }
+
+        // Calculate dosing strings
+        function buildOralLiquidLine(name, mgDose, mgPerMl, intervalH, days, extra){
+          const ml = mlFromMg(mgDose, mgPerMl, 0.1);
+          const gotas = dropsFromMl(ml);
+          return "USO ORAL\n" + name + "\nDar " + toBR(ml.toFixed(1)) + " mL (" + gotas + " gotas) a cada " + intervalH + " horas por " + days + " dias." + (extra?("\n"+extra):"");
+        }
+        function buildOralTabletLine(name, mgDose, mgPerUnit, intervalH, days, extra){
+          const tabs = tabletsFromMg(mgDose, mgPerUnit);
+          const mgAdmin = tabs * mgPerUnit;
+          return "USO ORAL\n" + name + "\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada " + intervalH + " horas por " + days + " dias." + (extra?("\n"+extra):"");
+        }
+
+        function maxedDoseMgPerDay(rawMgDay, maxMgDay){
+          return Math.min(rawMgDay, maxMgDay);
+        }
+
+        function doseParacetamolMg(){
+          // 10 mg/kg/dose
+          const mg = 10 * W;
+          // daily cap 2000mg; max 5 doses/day
+          const perDoseCap = LIMITS.PARA_MG_DIA / LIMITS.PARA_MAX_DOSES_DIA;
+          return Math.min(mg, perDoseCap);
+        }
+        function lineParacetamol(){
+          const mgDose = doseParacetamolMg();
+          const ml = mlFromMg(mgDose, FORM.PARA_GOTAS_200.mgPerMl, 0.1);
+          const gotas = dropsFromMl(ml);
+          return {
+            id:"paracetamol",
+            key:"paracetamol",
+            text:"USO ORAL\nParacetamol gotas 200 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) até de 6 em 6 horas em caso de dor ou Tº axilar > 37,5.\nQtd.: 01 frasco."
+          };
+        }
+
+        function doseDipironaMg(){
+          // default 20 mg/kg/dose in standard
+          let mg = 20 * W;
+          // enforce 4g/day and max 40 gotas/dose
+          mg = Math.min(mg, LIMITS.DIPI_MG_DIA / 4); // assuming q6h PRN up to 4 doses/day
+          const ml = mlFromMg(mg, FORM.DIPI_GOTAS_500.mgPerMl, 0.1);
+          const gotas = dropsFromMl(ml);
+          if (gotas > LIMITS.DIPI_GOTAS_DOSE){
+            const ml2 = LIMITS.DIPI_GOTAS_DOSE / DROPS_PER_ML;
+            mg = ml2 * FORM.DIPI_GOTAS_500.mgPerMl;
+          }
+          return mg;
+        }
+        function lineDipirona(){
+          let mgDose = doseDipironaMg();
+          let ml = mlFromMg(mgDose, FORM.DIPI_GOTAS_500.mgPerMl, 0.1);
+          let gotas = dropsFromMl(ml);
+          if (gotas > LIMITS.DIPI_GOTAS_DOSE){
+            gotas = LIMITS.DIPI_GOTAS_DOSE;
+            ml = gotas / DROPS_PER_ML;
+          }
+          return {
+            id:"dipirona",
+            key:"dipirona",
+            text:"USO ORAL\nDipirona gotas 500 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) até de 6 em 6 horas em caso de dor ou Tº axilar > 37,5.\nQtd.: 01 frasco."
+          };
+        }
+
+        function doseIbuprofenoMg(){
+          // 10 mg/kg/dose
+          let mg = 10 * W;
+          // daily cap 2400mg; assume q8h = 3 doses/day
+          mg = Math.min(mg, LIMITS.IBU_MG_DIA / 3);
+          // per dose max 60 gotas
+          let ml = mlFromMg(mg, FORM.IBU_GOTAS_100.mgPerMl, 0.1);
+          let gotas = dropsFromMl(ml);
+          if (gotas > LIMITS.IBU_GOTAS_DOSE){
+            gotas = LIMITS.IBU_GOTAS_DOSE;
+            ml = gotas / DROPS_PER_ML;
+            mg = ml * FORM.IBU_GOTAS_100.mgPerMl;
+          }
+          return mg;
+        }
+        function lineIbuprofeno(){
+          let mgDose = doseIbuprofenoMg();
+          let ml = mlFromMg(mgDose, FORM.IBU_GOTAS_100.mgPerMl, 0.1);
+          let gotas = dropsFromMl(ml);
+          if (gotas > LIMITS.IBU_GOTAS_DOSE){
+            gotas = LIMITS.IBU_GOTAS_DOSE;
+            ml = gotas / DROPS_PER_ML;
+          }
+          return {
+            id:"ibuprofeno",
+            key:"ibuprofeno",
+            text:"USO ORAL\nIbuprofeno 100 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) de 8 em 8 horas por 3 a 5 dias.\nQtd.: 01 frasco."
+          };
+        }
+
+        // Antibiotics in standard
+        function atbLine(){
+          const dias = computeAtbDuration();
+
+          // if internar == true OR voDificil OR (falha and user chooses cefVia): show ceftriaxone options
+          const wantsCef = showCefChoice && (cefVia === "IM" || cefVia === "EV") && ceftriaAllowed;
+
+          // otherwise oral antibiotic selection:
+          // default amoxicillin 90 mg/kg/day divided BID (q12h)
+          // escalonate to amox-clav if beta30 or conj or otorreia or falha
+          const needsAmoxClav = beta30 || conj || otorreia || falha;
+
+          // if allergic to amox/clav, choose alt antibiotic (cefurox or claritro) or allow amox if only clav allergy
+          if (wantsCef){
+            // 50 mg/kg/dose q24h; max 1g/day
+            let mg = 50 * W;
+            mg = Math.min(mg, LIMITS.CEFTRIA_MG_DIA);
+            if (cefVia === "IM"){
+              const ml = roundTo(mg / 1000, 0.01); // assume reconstituted 1 g in 3.5 mL -> ~285 mg/mL; we will provide steps and show mg dose, not final ml concentration dependent
+              return {
+                id:"ceftria_im",
+                key:"ceftriaxona",
+                text:"USO INTRAMUSCULAR\nCeftriaxona IM\nDose: " + Math.round(mg) + " mg (50 mg/kg/dose) a cada 24 horas por 3 dias (máx 1.000 mg/dia).\nDiluição sugerida (IM): reconstituir frasco de 1 g com 3,5 mL de lidocaína 1% (sem vasoconstrictor) — concentração aproximada ≈250–300 mg/mL. Aspirar o volume correspondente à dose e aplicar profundamente em músculo grande."
+              };
+            } else {
+              return {
+                id:"ceftria_ev",
+                key:"ceftriaxona",
+                text:"USO ENDOVENOSO\nCeftriaxona EV\nDose: " + Math.round(mg) + " mg (50 mg/kg/dose) a cada 24 horas por 3 dias (máx 1.000 mg/dia).\nDiluição sugerida (EV): reconstituir 1 g com 10 mL de água para injetáveis (≈100 mg/mL). Diluir a dose em SF 0,9% (ex.: 50–100 mL) e infundir em ~10–30 minutos (conforme protocolo do serviço)."
+              };
+            }
+          }
+
+          // handle allergies to oral atb
+          const hasBetaAllergy = algAmox || algClav;
+          if (hasBetaAllergy){
+            // show alternative based on selection
+            if (altAtb === "amox" && allowAmoxPureUnderClavOnly){
+              let mgDay = 90 * W;
+              mgDay = maxedDoseMgPerDay(mgDay, LIMITS.AMOX_MG_DIA);
+              const mgDose = mgDay / 2;
+              // rounding 0.5 in 0.5 ml steps, 1 decimal
+              let ml = roundTo(mgDose / FORM.AMOX_SUSP_250_5.mgPerMl, 0.5);
+              ml = roundTo(ml, 0.1);
+              const gotas = dropsFromMl(ml);
+              return {id:"amox", key:"amox", text:"USO ORAL\nAmoxicilina 250 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) VO de 12 em 12 horas por " + dias + " dias."};
+            }
+            if (altAtb === "cefurox" && !algCeph){
+              // 30 mg/kg/day BID; max 1000mg/day
+              let mgDay = 30 * W;
+              mgDay = maxedDoseMgPerDay(mgDay, LIMITS.CEFA_MG_DIA);
+              const mgDose = mgDay / 2;
+              const ml = mlFromMg(mgDose, FORM.CEFA_SUSP_250_5.mgPerMl, 0.1);
+              const gotas = dropsFromMl(ml);
+              return {id:"cefurox", key:"cefuroxime", text:"USO ORAL\nCefuroxima 250 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) VO de 12 em 12 horas por 7 a 10 dias (máx 1.000 mg/dia)."};
+            }
+            if (altAtb === "claritro" && !algMacro){
+              // 15 mg/kg/day BID; max 500 mg/day
+              let mgDay = 15 * W;
+              mgDay = maxedDoseMgPerDay(mgDay, LIMITS.CLARI_MG_DIA);
+              const mgDose = mgDay / 2;
+              let ml = mlFromMg(mgDose, FORM.CLARI_SUSP_125_5.mgPerMl, 0.1);
+              ml = Math.min(ml, LIMITS.CLARI_ML_DOSE);
+              const gotas = dropsFromMl(ml);
+              return {id:"claritro", key:"claritro", text:"USO ORAL\nClaritromicina 125 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) VO de 12 em 12 horas por 7 a 10 dias (máx 500 mg/dia; máx 10 mL/dose)."};
+            }
+            // fallback: if nothing chosen
+            return {id:"warn_atb", key:"warn", text:"ATENÇÃO\nSelecione uma opção de antibiótico na área de alergias para concluir a prescrição.", isWarn:true};
+          }
+
+          // no beta allergy: choose amox or amox-clav
+          if (needsAmoxClav){
+            let mgDay = 90 * W;
+            mgDay = maxedDoseMgPerDay(mgDay, LIMITS.AMOXCLAV_MG_DIA);
+            const mgDose = mgDay / 2; // BID
+            // using suspension base 400/5 => 80mg/mL (amox)
+            let ml = roundTo(mgDose / FORM.AMOXCLAV_SUSP_400_57_5.mgPerMl, 0.5);
+            ml = roundTo(ml, 0.1);
+            const gotas = dropsFromMl(ml);
+            return {id:"amoxclav", key:"amoxclav", text:"USO ORAL\nAmoxicilina + Clavulanato (amoxicilina) 400 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) VO de 12 em 12 horas por " + dias + " dias."};
+          } else {
+            let mgDay = 90 * W;
+            mgDay = maxedDoseMgPerDay(mgDay, LIMITS.AMOX_MG_DIA);
+            const mgDose = mgDay / 2;
+            let ml = roundTo(mgDose / FORM.AMOX_SUSP_250_5.mgPerMl, 0.5);
+            ml = roundTo(ml, 0.1);
+            const gotas = dropsFromMl(ml);
+            return {id:"amox", key:"amox", text:"USO ORAL\nAmoxicilina 250 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) VO de 12 em 12 horas por " + dias + " dias."};
+          }
+        }
+
+        function recommendationsLine(){
+          const rec = "Recomendações: Retornar à unidade caso não houver melhora ou houver piora da dor/febre após 48 a 72 horas do início do tratamento / Saída de secreção (otorreia) persistente após o tratamento / Surgir inchaço ou vermelhidão atrás da orelha (sinal de mastoidite) / Baixa tolerância da medicação por via oral / Vômitos persistentes, Sonolência excessiva, Convulsões.";
+          return {id:"recs", key:"recs", text:rec};
+        }
+
+        function removePreviewItem(id){
+          setPreviewItems(prev=>prev.filter(x=>x.id!==id));
+          // also switch off corresponding toggle if it is a med
+          if (id==="paracetamol") setUsePara(false);
+          if (id==="dipirona") setUseDipi(false);
+          if (id==="ibuprofeno") setUseIbu(false);
+          if (id==="recs") setRecOn(false);
+          if (id==="amox"){} // leave criteria unchanged
+        }
+
+        // Generate: build preview based on current selections; show alerts if contraindicated
+        function generate(){
+          if (!hasInputs){
+            alert("Preencha Peso e Idade para gerar prescrição.");
+            return;
+          }
+
+          const items = [];
+          // analgesics
+          if (usePara && !algPara) items.push(lineParacetamol());
+          if (useDipi && !algDip) items.push(lineDipirona());
+          if (useIbu && !algAINE) items.push(lineIbuprofeno());
+
+          // antibiotic
+          const atb = atbLine();
+          // if allergy to ceph and cef selected etc, atbLine might still output cef; handle
+          items.push(atb);
+
+          // recommendations
+          if (recOn) items.push(recommendationsLine());
+
+          // Contraindication alerts (only if med included)
+          const selectedKeys = items.map(x=>x.key).filter(Boolean);
+          const alerts = contraindications({W, idadeMeses, selectedKeys});
+          if (alerts.length){
+            alert(alerts.join("\n"));
+            return; // block generation until adjusted
+          }
+
+          // remove warnings? keep
+          setPreviewItems(items);
+          setGenerated(true);
+        }
+
+        const compiledText = useMemo(()=> buildPreviewText(previewItems), [previewItems]);
+
+        async function copy(){
+          if (!generated) return;
+          try{
+            await navigator.clipboard.writeText(compiledText);
+            alert("Prescrição copiada!");
+          }catch(e){
+            const ta = document.createElement("textarea");
+            ta.value = compiledText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("Prescrição copiada!");
+          }
+        }
+
+        function printPDF(){
+          if (!generated) return;
+          const escaped = compiledText.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          const w = window.open("", "_blank", "width=900,height=900");
+          if (!w) return;
+          w.document.open();
+          w.document.write(
+            "<!doctype html><html><head><meta charset='utf-8'><title>Prescrição</title>" +
+            "<style>body{font-family:Inter,Arial,sans-serif;padding:24px;white-space:pre-wrap} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}</style>" +
+            "</head><body><div class='mono'>" + escaped.replace(/\n/g,"<br>") + "</div><script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>"
+          );
+          w.document.close();
+        }
+
+        // UI helpers
+        function check(title, desc, value, setter, onToggle){
+          return E("div", {className:"checkItem"},
+            E("input", {type:"checkbox", checked:value, onChange:(ev)=>{ setter(ev.target.checked); if(onToggle) onToggle(ev.target.checked);} }),
+            E("div", {className:"checkText"},
+              E("div", {className:"t"}, title),
+              E("div", {className:"d"}, desc)
+            )
+          );
+        }
+
+        function choice(title, desc, selected, onSelect, disabled){
+          return E("div", {className:"choiceOption" + (disabled?" disabled":""), onClick: disabled ? null : onSelect},
+            E("input", {type:"checkbox", checked:selected, readOnly:true}),
+            E("div", {className:"checkText"},
+              E("div", {className:"t"}, title),
+              E("div", {className:"d"}, desc)
+            )
+          );
+        }
+
+        return E("div",{className:"wrap"},
+          E(TopBar,{
+            badge:"Otite",
+            showBack:true,
+            onBack:goHome,
+            q:"", setQ:()=>{},
+            onPickOMA:()=>{},
+            showSuggest:false,
+            addModePills:false
+          }),
+
+          // Patient data card (layout change)
+          E("div",{className:"card"},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Dados do paciente"),
+              E("span",{className:"pill"},"Obrigatórios")
+            ),
+            E("div",{className:"cardBody"},
+              E("label",null,"Peso (kg)"),
+              E("input",{className:"field", inputMode:"decimal", placeholder:"Ex.: 12,5", value:patient.peso,
+                onChange:(ev)=>setPatient(Object.assign({}, patient, {peso:ev.target.value}))}),
+              E("label",null,"Idade"),
+              E("div",{className:"inlineAge"},
+                E("input",{className:"field", style:{flex:1}, inputMode:"numeric", placeholder: patient.idadeTipo==="anos" ? "Ex.: 3" : "Ex.: 18",
+                  value:patient.idade,
+                  onChange:(ev)=>setPatient(Object.assign({}, patient, {idade:ev.target.value}))}),
+                E("select",{className:"field ageType", value:patient.idadeTipo, onChange:(ev)=>setPatient(Object.assign({}, patient, {idadeTipo:ev.target.value}))},
+                  E("option",{value:"anos"},"anos"),
+                  E("option",{value:"meses"},"meses")
+                )
+              ),
+              E("label",null,"Tipo de prescrição"),
+              E("select",{className:"field", value:tipo, onChange:(ev)=>setTipo(ev.target.value)},
+                E("option",{value:"padrao"},"Padrão"),
+                E("option",{value:"personalizada"},"Personalizada")
+              ),
+              E("div",{className:"mini"},"Na prescrição padrão, a pré-visualização aparece após “GERAR PRESCRIÇÃO”.")
+            )
+          ),
+
+          // Standard section
+          E("div",{ref:stdRef, className:"card", style:{marginTop:"12px"}},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Prescrição Padrão"),
+              E("span",{className:"pill"},"Critérios")
+            ),
+            E("div",{className:"cardBody"},
+              E("div",{className:"checkList"},
+                check("Doença grave","Ex.: febre alta persistente, otalgia intensa, toxemia/prostração.", grave, setGrave, (v)=>{ if(v) setModalOpen(true); }),
+                check("Otorreia","Sugere perfuração/otite supurativa → tende a favorecer tratamento e 10 dias.", otorreia, setOtorreia),
+                check("Amoxicilina/β-lactâmico nos últimos 30 dias","Direciona para amoxi-clav em muitos protocolos.", beta30, setBeta30),
+                check("Conjuntivite purulenta associada","Sugere H. influenzae → considerar amoxi-clav.", conj, setConj),
+                check("Falha clínica (48–72h) / refratariedade","Direciona para escalonamento. (Também habilita opção de Ceftriaxona.)", falha, setFalha),
+                check("Dificuldade importante de VO/adesão","Habilita Ceftriaxona IM/EV.", voDificil, setVoDificil)
+              ),
+
+              // Allergy block
+              E("div",{className:"subBox"},
+                E("div",{style:{display:"flex",alignItems:"center",gap:"10px"}},
+                  E("input",{type:"checkbox", checked:alergiaOn, onChange:(ev)=>setAlergiaOn(ev.target.checked)}),
+                  E("h3",null,"Alergias")
+                ),
+                alergiaOn ? E("div",null,
+                  E("div",{className:"mini"},"Selecione as classes/medicações às quais o paciente é alérgico. Itens correspondentes podem ser removidos automaticamente."),
+                  E("div",{className:"checkList"},
+                    check("Beta-lactâmico (Amoxicilina)","", algAmox, setAlgAmox),
+                    check("Clavulanato","Se alergia apenas ao clavulanato, amoxicilina pura pode ser considerada.", algClav, setAlgClav),
+                    check("Cefalosporinas (inclui Ceftriaxona)","", algCeph, setAlgCeph),
+                    check("Macrolídeos (Claritromicina)","", algMacro, setAlgMacro),
+                    check("AINE (Ibuprofeno)","", algAINE, setAlgAINE),
+                    check("Dipirona","", algDip, setAlgDip),
+                    check("Paracetamol","", algPara, setAlgPara)
+                  ),
+                  (algAmox || algClav) ? E("div",{className:"subBox"},
+                    E("h3",null,"Opções de antibiótico (alergia a beta-lactâmico / clavulanato)"),
+                    E("div",{className:"choiceCol"},
+                      allowAmoxPureUnderClavOnly ? choice("Amoxicilina pura","Liberada porque a alergia é somente ao clavulanato.", altAtb==="amox", ()=>setAltAtb(altAtb==="amox"?"":"amox"), false) : null,
+                      (!algCeph) ? choice("Cefuroxima","Opção oral (30 mg/kg/dia dividido 12/12h).", altAtb==="cefurox", ()=>setAltAtb(altAtb==="cefurox"?"":"cefurox"), false) : null,
+                      (!algMacro) ? choice("Claritromicina","Opção oral (15 mg/kg/dia dividido 12/12h).", altAtb==="claritro", ()=>setAltAtb(altAtb==="claritro"?"":"claritro"), false) : null,
+                      // ceftriaxone NOT available here unless VO difficulty or internar true
+                      ( (voDificil || internar===true) && !algCeph ) ? E("div",{className:"mini"},"Ceftriaxona fica disponível via fluxo de VO difícil / internação.") : null
+                    )
+                  ) : null
+                ) : E("div",{className:"mini"},"Marque para abrir as opções.")
+              ),
+
+              // Ceftriaxone choice for VO difficulty / internar / falha
+              showCefChoice ? E("div",{className:"subBox"},
+                E("h3",null,"Ceftriaxona (IM/EV)"),
+                (!ceftriaAllowed) ? E("div",{className:"mini"},"Indisponível devido a alergia a cefalosporinas.") :
+                E("div",{className:"choiceCol"},
+                  choice("Ceftriaxona IM","50 mg/kg/dose, 24/24h, por 3 dias (máx 1 g).", cefVia==="IM", ()=>setCefVia(cefVia==="IM"?"":"IM"), false),
+                  choice("Ceftriaxona EV","50 mg/kg/dose, 24/24h, por 3 dias (máx 1 g).", cefVia==="EV", ()=>setCefVia(cefVia==="EV"?"":"EV"), false)
+                )
+              ) : null,
+
+              E("div",{className:"subBox"},
+                E("h3",null,"Analgésicos / antitérmicos (padrão)"),
+                E("div",{className:"choiceCol"},
+                  choice("Paracetamol","", usePara && !algPara, ()=>setUsePara(!usePara), algPara),
+                  choice("Dipirona","", useDipi && !algDip, ()=>setUseDipi(!useDipi), algDip),
+                  choice("Ibuprofeno","", useIbu && !algAINE, ()=>setUseIbu(!useIbu), algAINE)
+                )
+              )
+            )
+          ),
+
+          // Preview area
+          E("div",{className:"card", style:{marginTop:"12px"}},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Pré visualização (para copiar)"),
+              E("span",{className:"pill"}, generated ? "Pronto" : "Gerar")
+            ),
+            E("div",{className:"cardBody"},
+              generated ? E(PreviewList,{items:previewItems, onRemove:removePreviewItem})
+                        : E("div",{className:"previewBox"},"Clique em “GERAR PRESCRIÇÃO” para visualizar aqui.")
+            )
+          ),
+
+          // Modal for internar
+          modalOpen ? E("div",{className:"modalBackdrop", onClick:()=>setModalOpen(false)},
+            E("div",{className:"modal", onClick:(ev)=>ev.stopPropagation()},
+              E("h3",null,"Deseja internar o paciente?"),
+              E("div",{className:"choiceCol"},
+                choice("Sim","Direciona para opções de Ceftriaxona IM/EV.", internar===true, ()=>{ setInternar(true); setModalOpen(false); }, false),
+                choice("Não","Mantém fluxo padrão oral.", internar===false, ()=>{ setInternar(false); setModalOpen(false); }, false)
+              ),
+              E("div",{className:"modalActions"},
+                E("button",{className:"btn btnGhost", onClick:()=>setModalOpen(false)},"Fechar")
+              )
+            )
+          ) : null,
+
+          // Bottom dock
+          E("div",{className:"dock"},
+            E("div",{className:"dockInner"},
+              E("button",{className:"btn btnGreen", onClick:generate},"GERAR PRESCRIÇÃO"),
+              E("div",{className:"dockRow2"},
+                E("button",{className:"btn btnSmall btnGhost", onClick:printPDF, disabled:!generated},"GERAR PDF"),
+                E("button",{className:"btn btnSmall btnGhost", onClick:copy, disabled:!generated},"COPIAR PRESCRIÇÃO")
+              )
+            )
+          )
+        );
+      }
+
+      // ---------- Custom prescription page ----------
+      function OMACustom({patient, setPatient, goBackToOMA}){
+        const W = num(patient.peso);
+        const idadeMeses = ageToMonths(patient.idade, patient.idadeTipo);
+        const hasInputs = isFinite(W) && W > 0 && isNonNeg(idadeMeses);
+
+        const [duration, setDuration] = useState(7);
+        const [generated, setGenerated] = useState(false);
+
+        // recommendations removable
+        const [recOn, setRecOn] = useState(true);
+
+        // selection state per medication
+        const [sel, setSel] = useState({
+          paracetamol:false,
+          dipirona:false,
+          ibuprofeno:false,
+          amoxicilina:false,
+          amoxclav:false,
+          claritromicina:false,
+          cefuroxima:false,
+          ceftriaxona:false
+        });
+
+        // formulation selection
+        const [formSel, setFormSel] = useState({
+          paracetamol:"g200",
+          dipirona:"g500",
+          ibuprofeno:"i100",
+          amoxicilina:"a_susp",
+          amoxclav:"ac_susp",
+          claritromicina:"c_susp",
+          cefuroxima:"ce_susp",
+          ceftriaxona:"im" // im | ev
+        });
+
+        // dose selection
+        const [doseSel, setDoseSel] = useState({
+          paracetamol:10, // mg/kg/dose
+          dipirona:20,    // mg/kg/dose
+          ibuprofeno:10,  // mg/kg/dose
+          amoxicilina:90, // mg/kg/day
+          amoxclav:90,    // mg/kg/day (amoxicillin component)
+          claritromicina:15, // mg/kg/day
+          cefuroxima:30,  // mg/kg/day
+          ceftriaxona:50  // mg/kg/day
+        });
+
+        function setSelKey(k,v){ setSel(prev=>Object.assign({}, prev, {[k]:v})); if(!v) setGenerated(false); }
+        function setFormKey(k,v){ setFormSel(prev=>Object.assign({}, prev, {[k]:v})); setGenerated(false); }
+        function setDoseKey(k,v){ setDoseSel(prev=>Object.assign({}, prev, {[k]:v})); setGenerated(false); }
+
+        function medRow(key, title, subtitle, hasDose, doseKind, doseOptions, formOptions){
+          return E("div",{className:"checkItem"},
+            E("input",{type:"checkbox", checked:!!sel[key], onChange:(ev)=>setSelKey(key, ev.target.checked)}),
+            E("div",{className:"checkText", style:{flex:1}},
+              E("div",{className:"t"}, title),
+              subtitle ? E("div",{className:"d"}, subtitle) : null,
+              sel[key] ? E("div",{style:{display:"grid", gridTemplateColumns:"1fr 1fr", gap:"10px", marginTop:"10px"}},
+                formOptions ? E("div",null,
+                  E("label",null,"Apresentação"),
+                  E("select",{className:"field", value:formSel[key], onChange:(ev)=>setFormKey(key, ev.target.value)},
+                    formOptions.map(o=>E("option",{key:o.value, value:o.value}, o.label))
+                  )
+                ) : null,
+                hasDose ? E("div",null,
+                  E("label",null,"Dose (" + doseKind + ")"),
+                  E("select",{className:"field", value:String(doseSel[key]), onChange:(ev)=>setDoseKey(key, Number(ev.target.value))},
+                    doseOptions.map(v=>E("option",{key:String(v), value:String(v)}, String(v).replace(".", ",") ))
+                  )
+                ) : null
+              ) : null
+            )
+          );
+        }
+
+        function buildItemLines(){
+          const items = [];
+
+          function add(id, key, text){ items.push({id, key, text}); }
+
+          // analgesics
+          if (sel.paracetamol){
+            const dose = doseSel.paracetamol * W; // mg/dose
+            // cap daily 2g, max 5 doses
+            const perDoseCap = LIMITS.PARA_MG_DIA / LIMITS.PARA_MAX_DOSES_DIA;
+            const mgDose = Math.min(dose, perDoseCap);
+
+            const form = formSel.paracetamol;
+            if (form === "g200"){
+              const ml = mlFromMg(mgDose, FORM.PARA_GOTAS_200.mgPerMl, 0.1);
+              const gotas = dropsFromMl(ml);
+              add("paracetamol","paracetamol","USO ORAL\nParacetamol gotas 200 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) a cada 6 horas se dor/febre.\nQtd.: 01 frasco.");
+            } else if (form === "tab500"){
+              const tabs = tabletsFromMg(mgDose, FORM.PARA_TAB_500.mgPerUnit);
+              const mgAdmin = tabs * FORM.PARA_TAB_500.mgPerUnit;
+              add("paracetamol","paracetamol","USO ORAL\nParacetamol 500 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 6 horas se dor/febre.");
+            } else {
+              const tabs = tabletsFromMg(mgDose, FORM.PARA_TAB_750.mgPerUnit);
+              const mgAdmin = tabs * FORM.PARA_TAB_750.mgPerUnit;
+              add("paracetamol","paracetamol","USO ORAL\nParacetamol 750 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 6 horas se dor/febre.");
+            }
+          }
+
+          if (sel.dipirona){
+            let mgDose = doseSel.dipirona * W;
+            // cap daily 4g; assume up to 4 doses/day
+            mgDose = Math.min(mgDose, LIMITS.DIPI_MG_DIA/4);
+            const form = formSel.dipirona;
+            if (form === "g500"){
+              let ml = mlFromMg(mgDose, FORM.DIPI_GOTAS_500.mgPerMl, 0.1);
+              let gotas = dropsFromMl(ml);
+              if (gotas > LIMITS.DIPI_GOTAS_DOSE){
+                gotas = LIMITS.DIPI_GOTAS_DOSE;
+                ml = gotas / DROPS_PER_ML;
+              }
+              add("dipirona","dipirona","USO ORAL\nDipirona gotas 500 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) a cada 6 horas se dor/febre.\nQtd.: 01 frasco.");
+            } else if (form === "tab500"){
+              const tabs = tabletsFromMg(mgDose, FORM.DIPI_TAB_500.mgPerUnit);
+              const mgAdmin = tabs * FORM.DIPI_TAB_500.mgPerUnit;
+              add("dipirona","dipirona","USO ORAL\nDipirona 500 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 6 horas se dor/febre.");
+            } else {
+              const tabs = tabletsFromMg(mgDose, FORM.DIPI_TAB_1000.mgPerUnit);
+              const mgAdmin = tabs * FORM.DIPI_TAB_1000.mgPerUnit;
+              add("dipirona","dipirona","USO ORAL\nDipirona 1 g (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 6 horas se dor/febre.");
+            }
+          }
+
+          if (sel.ibuprofeno){
+            let mgDose = doseSel.ibuprofeno * W;
+            // q8h => 3 doses/day
+            mgDose = Math.min(mgDose, LIMITS.IBU_MG_DIA/3);
+            const form = formSel.ibuprofeno;
+            if (form === "i100"){
+              let ml = mlFromMg(mgDose, FORM.IBU_GOTAS_100.mgPerMl, 0.1);
+              let gotas = dropsFromMl(ml);
+              if (gotas > LIMITS.IBU_GOTAS_DOSE){
+                gotas = LIMITS.IBU_GOTAS_DOSE;
+                ml = gotas / DROPS_PER_ML;
+              }
+              add("ibuprofeno","ibuprofeno","USO ORAL\nIbuprofeno 100 mg/mL\nDar " + gotas + " gotas (" + toBR(ml.toFixed(1)) + " mL) a cada 8 horas por " + duration + " dias.");
+            } else if (form === "tab400"){
+              const tabs = tabletsFromMg(mgDose, FORM.IBU_TAB_400.mgPerUnit);
+              const mgAdmin = tabs * FORM.IBU_TAB_400.mgPerUnit;
+              add("ibuprofeno","ibuprofeno","USO ORAL\nIbuprofeno 400 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 8 horas por " + duration + " dias.");
+            } else {
+              const tabs = tabletsFromMg(mgDose, FORM.IBU_TAB_600.mgPerUnit);
+              const mgAdmin = tabs * FORM.IBU_TAB_600.mgPerUnit;
+              add("ibuprofeno","ibuprofeno","USO ORAL\nIbuprofeno 600 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 8 horas por " + duration + " dias.");
+            }
+          }
+
+          // antibiotics (mg/kg/day)
+          function addAtbOral(key, title, formLiquid, formTabs, mgKgDay, maxMgDay, intervalH_liquid, intervalH_tabs){
+            let mgDay = mgKgDay * W;
+            mgDay = Math.min(mgDay, maxMgDay);
+            const form = formSel[key];
+            if (form === "susp"){
+              const dosesPerDay = 24/intervalH_liquid;
+              const mgDose = mgDay / dosesPerDay;
+              // rounding for amox/amoxclav to 0.5 mL steps
+              const isAmoxLike = (key==="amoxicilina" || key==="amoxclav");
+              let ml = mgDose / formLiquid.mgPerMl;
+              ml = isAmoxLike ? roundTo(ml, 0.5) : roundTo(ml, 0.1);
+              ml = roundTo(ml, 0.1);
+              const gotas = dropsFromMl(ml);
+              add(key, key, "USO ORAL\n" + title + "\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) a cada " + intervalH_liquid + " horas por " + duration + " dias.");
+            } else {
+              // tablets/capsules q8h if requested, else keep q12h
+              const dosesPerDay = 24/intervalH_tabs;
+              const mgDose = mgDay / dosesPerDay;
+              const mgPerUnit = formTabs.mgPerUnit;
+              const tabs = tabletsFromMg(mgDose, mgPerUnit);
+              const mgAdmin = tabs * mgPerUnit;
+              add(key, key, "USO ORAL\n" + title + "\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s)/cápsula(s) (" + Math.round(mgAdmin) + " mg) a cada " + intervalH_tabs + " horas por " + duration + " dias.");
+            }
+          }
+
+          if (sel.amoxicilina){
+            const form = formSel.amoxicilina;
+            if (form === "a_susp"){
+              // susp q12h
+              let mgDay = doseSel.amoxicilina * W;
+              mgDay = Math.min(mgDay, LIMITS.AMOX_MG_DIA);
+              const mgDose = mgDay / 2;
+              let ml = roundTo(mgDose / FORM.AMOX_SUSP_250_5.mgPerMl, 0.5);
+              ml = roundTo(ml, 0.1);
+              const gotas = dropsFromMl(ml);
+              add("amoxicilina","amoxicilina","USO ORAL\nAmoxicilina 250 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) a cada 12 horas por " + duration + " dias.");
+            } else if (form === "a_250"){
+              let mgDay = doseSel.amoxicilina * W;
+              mgDay = Math.min(mgDay, LIMITS.AMOX_MG_DIA);
+              const mgDose = mgDay / 3; // q8h
+              const tabs = tabletsFromMg(mgDose, FORM.AMOX_CAP_250.mgPerUnit);
+              const mgAdmin = tabs * FORM.AMOX_CAP_250.mgPerUnit;
+              add("amoxicilina","amoxicilina","USO ORAL\nAmoxicilina 250 mg (cápsula)\nDar " + toBR(tabs.toFixed(1)) + " cápsula(s) (" + Math.round(mgAdmin) + " mg) a cada 8 horas por " + duration + " dias.");
+            } else {
+              let mgDay = doseSel.amoxicilina * W;
+              mgDay = Math.min(mgDay, LIMITS.AMOX_MG_DIA);
+              const mgDose = mgDay / 3; // q8h
+              const tabs = tabletsFromMg(mgDose, FORM.AMOX_CAP_500.mgPerUnit);
+              const mgAdmin = tabs * FORM.AMOX_CAP_500.mgPerUnit;
+              add("amoxicilina","amoxicilina","USO ORAL\nAmoxicilina 500 mg (cápsula)\nDar " + toBR(tabs.toFixed(1)) + " cápsula(s) (" + Math.round(mgAdmin) + " mg) a cada 8 horas por " + duration + " dias.");
+            }
+          }
+
+          if (sel.amoxclav){
+            const form = formSel.amoxclav;
+            let mgDay = doseSel.amoxclav * W;
+            mgDay = Math.min(mgDay, LIMITS.AMOXCLAV_MG_DIA);
+            if (form === "ac_susp"){
+              const mgDose = mgDay / 2; // q12h
+              let ml = roundTo(mgDose / FORM.AMOXCLAV_SUSP_400_57_5.mgPerMl, 0.5);
+              ml = roundTo(ml, 0.1);
+              const gotas = dropsFromMl(ml);
+              add("amoxclav","amoxclav","USO ORAL\nAmoxicilina + Clavulanato (amoxicilina) 400 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) a cada 12 horas por " + duration + " dias.");
+            } else if (form === "ac_500"){
+              const mgDose = mgDay / 3; // q8h
+              const tabs = tabletsFromMg(mgDose, FORM.AMOXCLAV_TAB_500_125.mgPerUnit);
+              const mgAdmin = tabs * FORM.AMOXCLAV_TAB_500_125.mgPerUnit;
+              add("amoxclav","amoxclav","USO ORAL\nAmoxicilina + Clavulanato 500/125 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg de amoxicilina) a cada 8 horas por " + duration + " dias.");
+            } else {
+              const mgDose = mgDay / 3; // q8h
+              const tabs = tabletsFromMg(mgDose, FORM.AMOXCLAV_TAB_875_125.mgPerUnit);
+              const mgAdmin = tabs * FORM.AMOXCLAV_TAB_875_125.mgPerUnit;
+              add("amoxclav","amoxclav","USO ORAL\nAmoxicilina + Clavulanato 875/125 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg de amoxicilina) a cada 8 horas por " + duration + " dias.");
+            }
+          }
+
+          if (sel.claritromicina){
+            let mgDay = doseSel.claritromicina * W;
+            mgDay = Math.min(mgDay, LIMITS.CLARI_MG_DIA);
+            const mgDose = mgDay / 2; // q12h
+            const form = formSel.claritromicina;
+            if (form === "c_susp"){
+              let ml = mlFromMg(mgDose, FORM.CLARI_SUSP_125_5.mgPerMl, 0.1);
+              ml = Math.min(ml, LIMITS.CLARI_ML_DOSE);
+              const gotas = dropsFromMl(ml);
+              add("claritromicina","claritromicina","USO ORAL\nClaritromicina 125 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) a cada 12 horas por " + duration + " dias.");
+            } else if (form === "c_250"){
+              const tabs = tabletsFromMg(mgDose, FORM.CLARI_TAB_250.mgPerUnit);
+              const mgAdmin = tabs * FORM.CLARI_TAB_250.mgPerUnit;
+              add("claritromicina","claritromicina","USO ORAL\nClaritromicina 250 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 12 horas por " + duration + " dias.");
+            } else {
+              const tabs = tabletsFromMg(mgDose, FORM.CLARI_TAB_500.mgPerUnit);
+              const mgAdmin = tabs * FORM.CLARI_TAB_500.mgPerUnit;
+              add("claritromicina","claritromicina","USO ORAL\nClaritromicina 500 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 12 horas por " + duration + " dias.");
+            }
+          }
+
+          if (sel.cefuroxima){
+            let mgDay = doseSel.cefuroxima * W;
+            mgDay = Math.min(mgDay, LIMITS.CEFA_MG_DIA);
+            const mgDose = mgDay / 2; // q12h
+            const form = formSel.cefuroxima;
+            if (form === "ce_susp"){
+              const ml = mlFromMg(mgDose, FORM.CEFA_SUSP_250_5.mgPerMl, 0.1);
+              const gotas = dropsFromMl(ml);
+              add("cefuroxima","cefuroxima","USO ORAL\nCefuroxima 250 mg/5 mL\nDar " + toBR(ml.toFixed(1)) + " mL ("+gotas+" gotas) a cada 12 horas por " + duration + " dias.");
+            } else if (form === "ce_250"){
+              const tabs = tabletsFromMg(mgDose, FORM.CEFA_TAB_250.mgPerUnit);
+              const mgAdmin = tabs * FORM.CEFA_TAB_250.mgPerUnit;
+              add("cefuroxima","cefuroxima","USO ORAL\nCefuroxima 250 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 12 horas por " + duration + " dias.");
+            } else {
+              const tabs = tabletsFromMg(mgDose, FORM.CEFA_TAB_500.mgPerUnit);
+              const mgAdmin = tabs * FORM.CEFA_TAB_500.mgPerUnit;
+              add("cefuroxima","cefuroxima","USO ORAL\nCefuroxima 500 mg (comprimido)\nDar " + toBR(tabs.toFixed(1)) + " comprimido(s) (" + Math.round(mgAdmin) + " mg) a cada 12 horas por " + duration + " dias.");
+            }
+          }
+
+          if (sel.ceftriaxona){
+            let mg = doseSel.ceftriaxona * W;
+            mg = Math.min(mg, LIMITS.CEFTRIA_MG_DIA);
+            const via = formSel.ceftriaxona;
+            if (via === "im"){
+              add("ceftriaxona","ceftriaxona","USO INTRAMUSCULAR\nCeftriaxona IM\nDose: " + Math.round(mg) + " mg (50 mg/kg/dose) a cada 24 horas por " + duration + " dias (máx 1.000 mg/dia).\nDiluição sugerida (IM): reconstituir frasco de 1 g com 3,5 mL de lidocaína 1% (sem vasoconstrictor) — concentração aproximada ≈250–300 mg/mL. Aspirar o volume correspondente à dose e aplicar profundamente em músculo grande.");
+            } else {
+              add("ceftriaxona","ceftriaxona","USO ENDOVENOSO\nCeftriaxona EV\nDose: " + Math.round(mg) + " mg (50 mg/kg/dose) a cada 24 horas por " + duration + " dias (máx 1.000 mg/dia).\nDiluição sugerida (EV): reconstituir 1 g com 10 mL de água para injetáveis (≈100 mg/mL). Diluir a dose em SF 0,9% (ex.: 50–100 mL) e infundir em ~10–30 minutos (conforme protocolo do serviço).");
+            }
+          }
+
+          if (recOn){
+            add("recs","recs","Recomendações: Retornar à unidade caso não houver melhora ou houver piora da dor/febre após 48 a 72 horas do início do tratamento / Saída de secreção (otorreia) persistente após o tratamento / Surgir inchaço ou vermelhidão atrás da orelha (sinal de mastoidite) / Baixa tolerância da medicação por via oral / Vômitos persistentes, Sonolência excessiva, Convulsões.");
+          }
+
+          return items;
+        }
+
+        const liveItems = useMemo(()=> buildItemLines(), [sel, formSel, doseSel, duration, recOn, patient.peso, patient.idade, patient.idadeTipo]);
+
+        // remove from preview
+        function removeItem(id){
+          if (id==="recs"){ setRecOn(false); return; }
+          // unselect med
+          const map = {paracetamol:"paracetamol", dipirona:"dipirona", ibuprofeno:"ibuprofeno", amoxicilina:"amoxicilina", amoxclav:"amoxclav", claritromicina:"claritromicina", cefuroxima:"cefuroxima", ceftriaxona:"ceftriaxona"};
+          const k = map[id];
+          if (k) setSelKey(k,false);
+        }
+
+        const compiledText = useMemo(()=> buildPreviewText(liveItems), [liveItems]);
+
+        function generate(){
+          if (!hasInputs){
+            alert("Preencha Peso e Idade para gerar prescrição.");
+            return;
+          }
+          const selectedKeys = liveItems.map(x=>x.key).filter(Boolean);
+          const alerts = contraindications({W, idadeMeses, selectedKeys});
+          if (alerts.length){
+            alert(alerts.join("\n"));
+            return;
+          }
+          setGenerated(true);
+        }
+
+        async function copy(){
+          if (!generated) return;
+          try{
+            await navigator.clipboard.writeText(compiledText);
+            alert("Prescrição copiada!");
+          }catch{
+            const ta = document.createElement("textarea");
+            ta.value = compiledText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            alert("Prescrição copiada!");
+          }
+        }
+
+        function printPDF(){
+          if (!generated) return;
+          const escaped = compiledText.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+          const w = window.open("", "_blank", "width=900,height=900");
+          if (!w) return;
+          w.document.open();
+          w.document.write(
+            "<!doctype html><html><head><meta charset='utf-8'><title>Prescrição</title>" +
+            "<style>body{font-family:Inter,Arial,sans-serif;padding:24px;white-space:pre-wrap} .mono{font-family:ui-monospace,Menlo,Consolas,monospace}</style>" +
+            "</head><body><div class='mono'>" + escaped.replace(/\n/g,"<br>") + "</div><script>window.onload=function(){setTimeout(function(){window.print();},300);};</script></body></html>"
+          );
+          w.document.close();
+        }
+
+        return E("div",{className:"wrap"},
+          E(TopBar,{
+            badge:"Personalizada",
+            showBack:true,
+            onBack:goBackToOMA,
+            q:"", setQ:()=>{},
+            onPickOMA:()=>{},
+            showSuggest:false,
+            addModePills:false
+          }),
+
+          // Patient data quick edit
+          E("div",{className:"card"},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Dados do paciente"),
+              E("span",{className:"pill"},"Obrigatórios")
+            ),
+            E("div",{className:"cardBody"},
+              E("label",null,"Peso (kg)"),
+              E("input",{className:"field", inputMode:"decimal", placeholder:"Ex.: 12,5", value:patient.peso,
+                onChange:(ev)=>setPatient(Object.assign({}, patient, {peso:ev.target.value}))}),
+              E("label",null,"Idade"),
+              E("div",{className:"inlineAge"},
+                E("input",{className:"field", style:{flex:1}, inputMode:"numeric", placeholder: patient.idadeTipo==="anos" ? "Ex.: 3" : "Ex.: 18",
+                  value:patient.idade,
+                  onChange:(ev)=>setPatient(Object.assign({}, patient, {idade:ev.target.value}))}),
+                E("select",{className:"field ageType", value:patient.idadeTipo, onChange:(ev)=>setPatient(Object.assign({}, patient, {idadeTipo:ev.target.value}))},
+                  E("option",{value:"anos"},"anos"),
+                  E("option",{value:"meses"},"meses")
+                )
+              ),
+              E("label",null,"Duração (dias)"),
+              E("select",{className:"field", value:String(duration), onChange:(ev)=>{setDuration(Number(ev.target.value)); setGenerated(false);} },
+                Array.from({length:10},(_,i)=>i+1).map(v=>E("option",{key:String(v), value:String(v)}, String(v)))
+              ),
+              E("div",{className:"mini"},"A pré-visualização é atualizada imediatamente. Para copiar/gerar PDF, use “GERAR PRESCRIÇÃO”.")
+            )
+          ),
+
+          // Medication selector
+          E("div",{className:"card", style:{marginTop:"12px"}},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Medicações"),
+              E("span",{className:"pill"},"Selecione e ajuste")
+            ),
+            E("div",{className:"cardBody"},
+              E("div",{className:"checkList"},
+                medRow("paracetamol","Paracetamol","Dose em mg/kg/dose (analgesia/antitérmico).", true, "mg/kg/dose", [10,15], [
+                  {value:"g200", label:"Gotas 200 mg/mL"},
+                  {value:"tab500", label:"Comprimido 500 mg"},
+                  {value:"tab750", label:"Comprimido 750 mg"}
+                ]),
+                medRow("dipirona","Dipirona","Dose em mg/kg/dose (analgesia/antitérmico).", true, "mg/kg/dose", [15,20,25], [
+                  {value:"g500", label:"Gotas 500 mg/mL"},
+                  {value:"tab500", label:"Comprimido 500 mg"},
+                  {value:"tab1000", label:"Comprimido 1 g"}
+                ]),
+                medRow("ibuprofeno","Ibuprofeno","Dose em mg/kg/dose (AINE).", true, "mg/kg/dose", [5,7.5,10], [
+                  {value:"i100", label:"Gotas 100 mg/mL"},
+                  {value:"tab400", label:"Comprimido 400 mg"},
+                  {value:"tab600", label:"Comprimido 600 mg"}
+                ]),
+                medRow("amoxicilina","Amoxicilina","Dose em mg/kg/dia (antibiótico). Comprimidos/cápsulas em 8/8h.", true, "mg/kg/dia", [40,45,50,60,70,80,90], [
+                  {value:"a_susp", label:"Suspensão 250 mg/5 mL (12/12h)"},
+                  {value:"a_250", label:"Cápsula 250 mg (8/8h)"},
+                  {value:"a_500", label:"Cápsula 500 mg (8/8h)"}
+                ]),
+                medRow("amoxclav","Amoxicilina + Clavulanato","Dose em mg/kg/dia (amoxicilina). Comprimidos em 8/8h.", true, "mg/kg/dia", [45,90], [
+                  {value:"ac_susp", label:"Suspensão 400 mg/5 mL (12/12h)"},
+                  {value:"ac_500", label:"Comprimido 500/125 (8/8h)"},
+                  {value:"ac_875", label:"Comprimido 875/125 (8/8h)"}
+                ]),
+                medRow("claritromicina","Claritromicina","Dose em mg/kg/dia (dividida 12/12h).", true, "mg/kg/dia", [7.5,15], [
+                  {value:"c_susp", label:"Suspensão 125 mg/5 mL"},
+                  {value:"c_250", label:"Comprimido 250 mg"},
+                  {value:"c_500", label:"Comprimido 500 mg"}
+                ]),
+                medRow("cefuroxima","Cefuroxima","Dose em mg/kg/dia (dividida 12/12h).", true, "mg/kg/dia", [20,30], [
+                  {value:"ce_susp", label:"Suspensão 250 mg/5 mL"},
+                  {value:"ce_250", label:"Comprimido 250 mg"},
+                  {value:"ce_500", label:"Comprimido 500 mg"}
+                ]),
+                medRow("ceftriaxona","Ceftriaxona","Dose em mg/kg/dia (24/24h). Ao selecionar, escolher via.", true, "mg/kg/dia", [50], [
+                  {value:"im", label:"Intramuscular"},
+                  {value:"ev", label:"Endovenosa"}
+                ])
+              )
+            )
+          ),
+
+          // Preview
+          E("div",{className:"card", style:{marginTop:"12px"}},
+            E("div",{className:"cardHead"},
+              E("h2",null,"Pré visualização (para copiar)"),
+              E("span",{className:"pill"}, generated ? "Pronto" : "Gerar")
+            ),
+            E("div",{className:"cardBody"},
+              E(PreviewList,{items:liveItems, onRemove:removeItem})
+            )
+          ),
+
+          // Bottom dock
+          E("div",{className:"dock"},
+            E("div",{className:"dockInner"},
+              E("button",{className:"btn btnGreen", onClick:generate},"GERAR PRESCRIÇÃO"),
+              E("div",{className:"dockRow2"},
+                E("button",{className:"btn btnSmall btnGhost", onClick:printPDF, disabled:!generated},"GERAR PDF"),
+                E("button",{className:"btn btnSmall btnGhost", onClick:copy, disabled:!generated},"COPIAR PRESCRIÇÃO")
+              )
+            )
+          )
+        );
+      }
+
+      // ---------- App Router ----------
+      function App(){
+        const [route, setRoute] = useState("home"); // home | oma | oma_custom
+        const [patient, setPatient] = useState({peso:"", idade:"", idadeTipo:"anos"});
+
+        if (route === "home"){
+          return E(Home, {goOMA: ()=>setRoute("oma")});
+        }
+        if (route === "oma"){
+          return E(OMAStandard, {
+            patient, setPatient,
+            goHome: ()=>setRoute("home"),
+            goCustom: ()=>setRoute("oma_custom")
+          });
+        }
+        return E(OMACustom, {
+          patient, setPatient,
+          goBackToOMA: ()=>setRoute("oma")
+        });
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(E(App));
+    })();
+  </script>
+</body>
+</html>
